@@ -1,0 +1,27 @@
+bundle:
+  name: weather_platform
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    default: workspace
+  warehouse_id:
+    description: SQL warehouse that powers the dashboard
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+sync:
+  exclude:
+    - data/**
+    - .venv/**
+    - tests/**
+
+targets:
+  prod:
+    default: true
+    mode: production
+    workspace:
+      # The workspace URL comes from DATABRICKS_HOST, never from this file.
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}

@@ -1,0 +1,9 @@
+data/
+.venv/
+.venv-run/
+__pycache__/
+.pytest_cache/
+.databricks/
+.env
+.databrickscfg
+.streamlit/secrets.toml

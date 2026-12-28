@@ -1,0 +1,384 @@
+{
+  "datasets": [
+    {
+      "name": "monthly",
+      "displayName": "monthly",
+      "queryLines": [
+        "SELECT city_name, month_start, avg_temp_c, total_precip_mm, avg_pm2_5 FROM workspace.weather_gold.agg_city_month"
+      ]
+    },
+    {
+      "name": "latest",
+      "displayName": "latest",
+      "queryLines": [
+        "SELECT c.city_name, d.full_date, w.description, f.temp_max_c, f.temp_min_c, f.precipitation_mm, f.pm2_5_avg FROM workspace.weather_gold.fact_daily_weather f JOIN workspace.weather_gold.dim_city c ON c.city_key = f.city_key JOIN workspace.weather_gold.dim_date d ON d.date_key = f.date_key JOIN workspace.weather_gold.dim_weather_condition w ON w.condition_key = f.condition_key QUALIFY ROW_NUMBER() OVER (PARTITION BY f.city_key ORDER BY d.full_date DESC) = 1"
+      ]
+    },
+    {
+      "name": "conditions",
+      "displayName": "conditions",
+      "queryLines": [
+        "SELECT c.city_name, w.category, COUNT(*) AS days FROM workspace.weather_gold.fact_daily_weather f JOIN workspace.weather_gold.dim_city c ON c.city_key = f.city_key JOIN workspace.weather_gold.dim_weather_condition w ON w.condition_key = f.condition_key GROUP BY c.city_name, w.category"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "latest_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "latest",
+                  "fields": [
+                    {
+                      "name": "city_name",
+                      "expression": "`city_name`"
+                    },
+                    {
+                      "name": "full_date",
+                      "expression": "`full_date`"
+                    },
+                    {
+                      "name": "description",
+                      "expression": "`description`"
+                    },
+                    {
+                      "name": "temp_max_c",
+                      "expression": "`temp_max_c`"
+                    },
+                    {
+                      "name": "temp_min_c",
+                      "expression": "`temp_min_c`"
+                    },
+                    {
+                      "name": "precipitation_mm",
+                      "expression": "`precipitation_mm`"
+                    },
+                    {
+                      "name": "pm2_5_avg",
+                      "expression": "`pm2_5_avg`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "city_name",
+                    "displayName": "city_name"
+                  },
+                  {
+                    "fieldName": "full_date",
+                    "displayName": "full_date"
+                  },
+                  {
+                    "fieldName": "description",
+                    "displayName": "description"
+                  },
+                  {
+                    "fieldName": "temp_max_c",
+                    "displayName": "temp_max_c"
+                  },
+                  {
+                    "fieldName": "temp_min_c",
+                    "displayName": "temp_min_c"
+                  },
+                  {
+                    "fieldName": "precipitation_mm",
+                    "displayName": "precipitation_mm"
+                  },
+                  {
+                    "fieldName": "pm2_5_avg",
+                    "displayName": "pm2_5_avg"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Latest observed day per city"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "temp_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly",
+                  "fields": [
+                    {
+                      "name": "month_start",
+                      "expression": "`month_start`"
+                    },
+                    {
+                      "name": "avg_temp_c",
+                      "expression": "`avg_temp_c`"
+                    },
+                    {
+                      "name": "city_name",
+                      "expression": "`city_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month_start",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "month_start"
+                },
+                "y": {
+                  "fieldName": "avg_temp_c",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "avg_temp_c"
+                },
+                "color": {
+                  "fieldName": "city_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "city_name"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average temperature by month (°C)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "rain_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly",
+                  "fields": [
+                    {
+                      "name": "month_start",
+                      "expression": "`month_start`"
+                    },
+                    {
+                      "name": "total_precip_mm",
+                      "expression": "`total_precip_mm`"
+                    },
+                    {
+                      "name": "city_name",
+                      "expression": "`city_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month_start",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "month_start"
+                },
+                "y": {
+                  "fieldName": "total_precip_mm",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "total_precip_mm"
+                },
+                "color": {
+                  "fieldName": "city_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "city_name"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Precipitation by month (mm)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 3,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "air_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "monthly",
+                  "fields": [
+                    {
+                      "name": "month_start",
+                      "expression": "`month_start`"
+                    },
+                    {
+                      "name": "avg_pm2_5",
+                      "expression": "`avg_pm2_5`"
+                    },
+                    {
+                      "name": "city_name",
+                      "expression": "`city_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "month_start",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "month_start"
+                },
+                "y": {
+                  "fieldName": "avg_pm2_5",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "avg_pm2_5"
+                },
+                "color": {
+                  "fieldName": "city_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "city_name"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "PM2.5 by month (µg/m³)"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 13,
+            "width": 3,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "condition_mix",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "conditions",
+                  "fields": [
+                    {
+                      "name": "city_name",
+                      "expression": "`city_name`"
+                    },
+                    {
+                      "name": "days",
+                      "expression": "`days`"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "city_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "city_name"
+                },
+                "y": {
+                  "fieldName": "days",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "days"
+                },
+                "color": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "category"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Days by weather condition"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 6,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    }
+  ]
+}
